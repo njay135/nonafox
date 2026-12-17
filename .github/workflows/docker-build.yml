@@ -5,6 +5,7 @@ on:
     tags:
       - '*'
       - '!nightly*'
+      - '!*-nona.*'
   workflow_dispatch:
     inputs:
       tag:
