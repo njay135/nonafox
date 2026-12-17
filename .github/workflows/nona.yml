@@ -2,15 +2,52 @@ name: NonaFox CI and image
 
 on:
   push:
-    branches: [nona]
+    branches: ['nona-v*']
     tags: ['v*-nona.*']
 
 permissions:
   contents: read
 
 jobs:
-  checks:
+  baseline:
     if: github.repository == 'njay135/nonafox'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the new-api baseline, branch and release tag
+        shell: bash
+        run: |
+          read -r base revision < NONA_BASE
+          if [[ ! "$base" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ || ! "$revision" =~ ^[0-9a-f]{40}$ ]]; then
+            echo '::error::Expected an upstream version and its full commit SHA in NONA_BASE'
+            exit 1
+          fi
+          git fetch --quiet --no-tags https://github.com/QuantumNous/new-api.git "refs/tags/$base"
+          if [[ "$(git rev-parse 'FETCH_HEAD^{commit}')" != "$revision" ]] || ! git merge-base --is-ancestor "$revision" HEAD; then
+            echo "::error::Expected upstream $base at $revision in this commit's history"
+            exit 1
+          fi
+          echo "new-api baseline: $base ($revision)" >> "$GITHUB_STEP_SUMMARY"
+          branch="nona-$base"
+          if [[ "$GITHUB_REF_TYPE" == branch ]]; then
+            if [[ "$GITHUB_REF_NAME" != "$branch" ]]; then
+              echo "::error::Expected branch $branch"
+              exit 1
+            fi
+          else
+            number=${GITHUB_REF_NAME##*-nona.}
+            if [[ ! "$number" =~ ^[1-9][0-9]*$ || "$GITHUB_REF_NAME" != "$base-nona.$number" ]]; then
+              echo "::error::Expected tag $base-nona.N with a positive release number"
+              exit 1
+            fi
+            git merge-base --is-ancestor HEAD "refs/remotes/origin/$branch"
+          fi
+
+  checks:
+    needs: baseline
     uses: ./.github/workflows/ci.yml
 
   image:
@@ -26,14 +63,10 @@ jobs:
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
-          fetch-depth: 0
           persist-credentials: false
 
-      - name: Verify release tag and write VERSION
-        run: |
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?-nona\.[1-9][0-9]*$ ]]
-          git merge-base --is-ancestor HEAD origin/nona
-          printf '%s\n' "$GITHUB_REF_NAME" > VERSION
+      - name: Write the verified release version
+        run: printf '%s\n' "$GITHUB_REF_NAME" > VERSION
 
       - uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
       - uses: docker/login-action@c99871dec2022cc055c062a10cc1a1310835ceb4 # v4.3.0

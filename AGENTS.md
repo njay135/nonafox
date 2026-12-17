@@ -2,6 +2,10 @@
 
 Keep replies to what the task needs; leave out unrequested asides and suggestions.
 
+## NonaFox maintenance
+
+Before customizing this fork, upgrading new-api, or building a release, read [NONAFOX.md](./NONAFOX.md) and [NONA_BASE](./NONA_BASE). Target `nona-<upstream-tag>` in `njay135/nonafox`, never `main` or the upstream repository. Keep the current baseline unless an upgrade is requested. A code push does not authorize a release tag or deployment.
+
 ## Overview
 
 This is an AI API gateway/proxy built with Go. It aggregates 40+ upstream AI providers (OpenAI, Claude, Gemini, Azure, AWS Bedrock, etc.) behind a unified API, with user management, billing, rate limiting, and an admin dashboard.

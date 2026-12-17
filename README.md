@@ -54,6 +54,8 @@
 
 </div>
 
+> **NonaFox** · [Customization, upgrades and container releases (中文)](./NONAFOX.md) · [Upstream baseline](./NONA_BASE)
+
 ---
 
 ## 📝 Project Description
