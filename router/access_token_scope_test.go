@@ -55,6 +55,7 @@ var accessTokenExemptRoutes = []string{
 	"GET /api/oauth/telegram/bind/:flow_token",
 
 	// Browser session cookie endpoints.
+	"POST /api/user/auth/nona/login",
 	"POST /api/user/auth/refresh",
 	"POST /api/user/auth/logout",
 

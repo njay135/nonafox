@@ -98,6 +98,9 @@ func setupSecurityEnrollmentTest(t *testing.T) (*model.User, service.AuthIdentit
 		common.RedisEnabled, common.SessionSecret = previousRedis, previousSecret
 		common.PasswordLoginEncryptionEnabled = previousEncryption
 		*system_setting.GetPasskeySettings() = previousSettings
+		if logConnection, err := logDB.DB(); err == nil {
+			_ = logConnection.Close()
+		}
 		connection, err := db.DB()
 		if err == nil {
 			_ = connection.Close()

@@ -56,6 +56,10 @@ export type VerificationOperation =
       scope: 'account.binding.bind'
       context: { provider: string; email?: string; code?: string }
     }
+  | {
+      scope: 'account.binding.bind' | 'account.binding.unbind'
+      context: { redfox_subject: string }
+    }
   | { scope: 'account.binding.unbind'; context: { provider_id: number } }
   | { scope: 'admin.user.create'; context: { role: number } }
   | {

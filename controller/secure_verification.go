@@ -39,6 +39,10 @@ func writeSecurityOperationError(c *gin.Context, err error) {
 	var code, message string
 	var protocolError *protocol.Error
 	switch {
+	case errors.Is(err, service.ErrNonaUnavailable):
+		status, code, message = http.StatusServiceUnavailable, "REDFOX_UNAVAILABLE", err.Error()
+	case errors.Is(err, service.ErrNonaSignedOut), errors.Is(err, service.ErrNonaInactive), errors.Is(err, model.ErrNonaRegistrationDisabled):
+		code, message = "REDFOX_LOGIN_DENIED", err.Error()
 	case errors.Is(err, passkeysvc.ErrRPIDUnavailable):
 		code, message = "PASSKEY_RP_ID_UNAVAILABLE", "This Passkey domain is not available on this website. Use its original website or another verification method."
 	case errors.Is(err, system_setting.ErrPasskeyRPIDInvalid):

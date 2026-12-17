@@ -201,6 +201,16 @@ func UpdateOption(c *gin.Context) {
 	default:
 		option.Value = fmt.Sprintf("%v", option.Value)
 	}
+	if strings.HasPrefix(option.Key, "nona.") {
+		if !system_setting.ValidNonaOption(option.Key, option.Value.(string)) {
+			common.ApiErrorT(c, "Invalid parameters")
+			return
+		}
+		if option.Key == "nona.enabled" && option.Value == "true" && !common.SessionCookieSecure {
+			common.ApiErrorT(c, "RedFox requires secure session cookies.")
+			return
+		}
+	}
 	switch option.Key {
 	case "QuotaForInviter", "QuotaForInvitee":
 		if isPositiveOptionValue(option.Value.(string)) && !operation_setting.IsPaymentComplianceConfirmed() {

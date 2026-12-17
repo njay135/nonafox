@@ -1040,6 +1040,7 @@ func deleteUserAuthenticationData(tx *gorm.DB, userId int) error {
 		return err
 	}
 	for _, authenticationData := range []any{
+		&NonaUserBinding{},
 		&TwoFABackupCode{},
 		&TwoFA{},
 		&UserSession{},

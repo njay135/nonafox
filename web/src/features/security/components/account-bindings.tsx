@@ -37,6 +37,7 @@ import {
 } from '@/features/auth/lib/oauth-popup'
 import { SecureVerificationDialog } from '@/features/auth/secure-verification'
 import type { CustomOAuthProviderInfo } from '@/features/auth/types'
+import { useNonaBinding } from '@/features/nona-auth/binding'
 import { getSelfOAuthBindings, unbindCustomOAuth } from '@/features/profile/api'
 import type {
   UserProfile,
@@ -87,6 +88,11 @@ export function AccountBindings({ profile, onUpdate }: AccountBindingsProps) {
     null
   )
   const security = useAccountSecurity()
+  const nona = useNonaBinding(
+    Boolean(profile && status?.nona_login && !loading),
+    security,
+    onUpdate
+  )
   const unbinding = security.pending
   const [preparedBinding, setPreparedBinding] =
     useState<PreparedOAuthBinding | null>(null)
@@ -230,6 +236,7 @@ export function AccountBindings({ profile, onUpdate }: AccountBindingsProps) {
   if (!profile || !status || loading) return null
 
   const bindings: BindingItem[] = [
+    nona.item,
     {
       id: 'email',
       label: t('Email'),
@@ -325,6 +332,8 @@ export function AccountBindings({ profile, onUpdate }: AccountBindingsProps) {
           let actionLabel = t('Bind')
           if (binding.isBound && binding.id === 'email') {
             actionLabel = t('Change')
+          } else if (binding.isBound && binding.id === 'nona') {
+            actionLabel = t('Unbind')
           } else if (binding.isBound) {
             actionLabel = t('Bound')
           }
@@ -365,7 +374,10 @@ export function AccountBindings({ profile, onUpdate }: AccountBindingsProps) {
                 className='h-7 shrink-0 px-2.5 text-xs'
                 onClick={binding.onBind}
                 disabled={
-                  bindingsLocked || (binding.isBound && binding.id !== 'email')
+                  bindingsLocked ||
+                  (binding.isBound &&
+                    binding.id !== 'email' &&
+                    binding.id !== 'nona')
                 }
               >
                 {actionLabel}
@@ -435,6 +447,7 @@ export function AccountBindings({ profile, onUpdate }: AccountBindingsProps) {
         })}
       </ul>
 
+      {nona.dialog}
       {security.showVerification && (
         <SecureVerificationDialog {...security.verificationDialogProps} />
       )}

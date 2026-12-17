@@ -48,6 +48,17 @@ func RequireSecurityProof(c *gin.Context, operation service.VerificationOperatio
 		securityProofError(c, "SECURITY_PROOF_REQUIRED", "Additional verification required")
 		return nil
 	}
+	if c.GetString("session_login_method") == service.NonaLoginMethod {
+		if err := service.RecheckNonaLogin(c.Request, identity.UserID, identity.SessionID); err != nil {
+			if errors.Is(err, service.ErrNonaUnavailable) {
+				c.Set("security_error_code", "REDFOX_UNAVAILABLE")
+				abortWithWebMessage(c, http.StatusServiceUnavailable, "REDFOX_UNAVAILABLE", common.NewMessage(err.Error()))
+			} else {
+				writeDashboardAuthError(c, err)
+			}
+			return nil
+		}
+	}
 	authorization, err := service.ConsumeOperationProof(raw, identity, operation)
 	if err != nil {
 		switch {

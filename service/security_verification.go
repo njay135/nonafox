@@ -169,7 +169,23 @@ func BindVerificationOperation(operation VerificationOperation) (VerificationBin
 			return VerificationBinding{}, ErrVerificationContextInvalid
 		}
 		normalized = context
-	case VerificationScopeAccountBind:
+	case VerificationScopeAccountBind, VerificationScopeAccountUnbind:
+		if raw, ok := fields["redfox_subject"]; ok {
+			var subject string
+			if len(fields) != 1 || common.Unmarshal(raw, &subject) != nil || !ValidNonaSubject(subject) {
+				return VerificationBinding{}, ErrVerificationContextInvalid
+			}
+			normalized = NonaBindingContext{RedfoxSubject: subject}
+			break
+		}
+		if operation.Scope == VerificationScopeAccountUnbind {
+			var context AccountUnbindingContext
+			if len(fields) != 1 || common.Unmarshal(fields["provider_id"], &context.ProviderID) != nil || context.ProviderID <= 0 {
+				return VerificationBinding{}, ErrVerificationContextInvalid
+			}
+			normalized = context
+			break
+		}
 		var context AccountBindingContext
 		if common.Unmarshal(operation.Context, &context) != nil {
 			return VerificationBinding{}, ErrVerificationContextInvalid
@@ -190,12 +206,6 @@ func BindVerificationOperation(operation VerificationOperation) (VerificationBin
 			if len(fields) != 1 || context.Provider == "" || len(context.Provider) > 64 || oauth.GetProvider(context.Provider) == nil {
 				return VerificationBinding{}, ErrVerificationContextInvalid
 			}
-		}
-		normalized = context
-	case VerificationScopeAccountUnbind:
-		var context AccountUnbindingContext
-		if len(fields) != 1 || common.Unmarshal(fields["provider_id"], &context.ProviderID) != nil || context.ProviderID <= 0 {
-			return VerificationBinding{}, ErrVerificationContextInvalid
 		}
 		normalized = context
 	case VerificationScopeAdminUserUpdate, VerificationScopeAdminUserDelete, VerificationScopeAdminUserPasskeyReset, VerificationScopeAdminUserTwoFADisable:

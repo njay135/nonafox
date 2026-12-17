@@ -13,7 +13,13 @@ import (
 )
 
 func UnbindAccountOAuth(identity AuthIdentity, providerID int) error {
+	return model.UnbindUserOAuthForSession(identity, providerID, EnabledAccountLoginMethods())
+}
+
+func EnabledAccountLoginMethods() model.AccountLoginMethods {
+	nona := system_setting.NonaSettingsSnapshot()
 	enabled := model.AccountLoginMethods{
+		Nona:     nona.Available(),
 		Password: common.PasswordLoginEnabled,
 		Passkey:  system_setting.PasskeySettingsSnapshot().Enabled,
 		WeChat:   common.WeChatAuthEnabled,
@@ -28,7 +34,7 @@ func UnbindAccountOAuth(identity AuthIdentity, providerID int) error {
 			enabled.OAuthColumns = append(enabled.OAuthColumns, provider.ProviderUserIDColumn())
 		}
 	}
-	return model.UnbindUserOAuthForSession(identity, providerID, enabled)
+	return enabled
 }
 
 // AccountMailLanguage is the language of mail about a user's account: the

@@ -59,6 +59,9 @@ var accessTokenRouteRules = map[string]accessTokenRouteRule{
 	"POST /api/verify":                    accessTokenAnyRule,
 
 	// router/api-router.go: /api/user (self)
+	"POST /api/user/auth/nona/bind":                accessTokenSessionRule,
+	"POST /api/user/auth/nona/unbind":              accessTokenSessionRule,
+	"POST /api/user/auth/nona/binding":             accessTokenSessionRule,
 	"GET /api/user/sessions":                       accessTokenSessionRule,
 	"DELETE /api/user/sessions/:sid":               accessTokenSessionRule,
 	"POST /api/user/sessions/revoke-others":        accessTokenSessionRule,

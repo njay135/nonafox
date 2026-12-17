@@ -36,6 +36,7 @@ type OAuthProvidersProps = {
   status: SystemStatus | null
   disabled?: boolean
   className?: string
+  onNonaLogin?: () => void
   onWeChatLogin?: () => void
   isWeChatLoading?: boolean
   redirectTo?: string
@@ -53,6 +54,7 @@ export function OAuthProviders({
   status,
   disabled = false,
   className,
+  onNonaLogin,
   onWeChatLogin,
   isWeChatLoading = false,
   redirectTo,
@@ -71,6 +73,14 @@ export function OAuthProviders({
   } = useOAuthLogin(status, redirectTo)
 
   const providerButtons: ProviderButton[] = []
+
+  if (onNonaLogin) {
+    providerButtons.push({
+      key: 'nona',
+      label: t('Continue with {{name}}', { name: t('RedFox') }),
+      onClick: onNonaLogin,
+    })
+  }
 
   if (status?.wechat_login && onWeChatLogin) {
     providerButtons.push({

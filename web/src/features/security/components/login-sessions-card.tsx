@@ -42,6 +42,7 @@ import {
 } from '@/components/ui/empty'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
+import { suppressNonaLogin } from '@/features/nona-auth/navigation'
 import {
   getLoginSessions,
   revokeLoginSession,
@@ -89,6 +90,7 @@ export function LoginSessionsCard() {
       )
       setRevokeTarget(null)
       if (revokedCurrent) {
+        suppressNonaLogin()
         clearAuthenticatedClientState(queryClient)
         void navigate({ to: '/sign-in', replace: true })
         return

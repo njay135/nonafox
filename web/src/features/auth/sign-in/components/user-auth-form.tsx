@@ -53,6 +53,7 @@ import {
 } from '@/features/auth/passkey/assertion'
 import { PasskeyDomainSelector } from '@/features/auth/passkey/components/passkey-domain-selector'
 import type { AuthFormProps } from '@/features/auth/types'
+import { useNonaLogin } from '@/features/nona-auth/login'
 import { useStatus } from '@/hooks/use-status'
 import { handleServerError } from '@/lib/handle-server-error'
 import { isPasskeySupported as detectPasskeySupport } from '@/lib/passkey'
@@ -107,7 +108,15 @@ export function UserAuthForm({
   const hasUserAgreement = Boolean(status?.user_agreement_enabled)
   const hasPrivacyPolicy = Boolean(status?.privacy_policy_enabled)
   const requiresLegalConsent = hasUserAgreement || hasPrivacyPolicy
+  const hasNonaLogin = Boolean(status?.nona_login ?? status?.data?.nona_login)
+  const nona = useNonaLogin(
+    hasNonaLogin,
+    Boolean(status?.nona_auto_login ?? status?.data?.nona_auto_login),
+    requiresLegalConsent,
+    redirectTo
+  )
   const passkeyButtonDisabled =
+    nona.pending ||
     isPasskeyLoading ||
     !passkeySupported ||
     (requiresLegalConsent && !agreedToLegal)
@@ -121,7 +130,7 @@ export function UserAuthForm({
     (status?.custom_oauth_providers?.length ?? 0) > 0
   )
   const hasAlternativeLogin =
-    passkeyLoginEnabled || hasWeChatLogin || hasOAuthLogin
+    hasNonaLogin || passkeyLoginEnabled || hasWeChatLogin || hasOAuthLogin
 
   useEffect(() => {
     if (requiresLegalConsent) {
@@ -165,7 +174,7 @@ export function UserAuthForm({
       return
     }
 
-    if (!validateTurnstile()) return
+    if (nona.pending || !validateTurnstile()) return
 
     const submittedTurnstileToken = turnstileToken
     if (isTurnstileEnabled) {
@@ -335,7 +344,10 @@ export function UserAuthForm({
       <OAuthProviders
         status={status}
         redirectTo={redirectTo}
-        disabled={isLoading || (requiresLegalConsent && !agreedToLegal)}
+        onNonaLogin={hasNonaLogin ? () => void nona.signIn() : undefined}
+        disabled={
+          nona.pending || isLoading || (requiresLegalConsent && !agreedToLegal)
+        }
         onWeChatLogin={hasWeChatLogin ? handleOpenWeChatDialog : undefined}
         isWeChatLoading={isWeChatSubmitting}
       />
@@ -399,7 +411,7 @@ export function UserAuthForm({
             <Button
               type='submit'
               className='mt-2 w-full justify-center gap-2'
-              disabled={isLoading}
+              disabled={isLoading || nona.pending}
             >
               {isLoading ? <Loader2 className='animate-spin' /> : <LogIn />}
               {t('Sign in')}

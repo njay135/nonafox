@@ -30,6 +30,20 @@ func RefreshAuth(c *gin.Context) {
 		writeAuthSessionError(c, err)
 		return
 	}
+	// The server has now authenticated and rotated the refresh secret. On a
+	// transient error keep the rotated cookie usable for retry, but release no access token.
+	if bundle.Session.LoginMethod == service.NonaLoginMethod {
+		if err := service.RecheckNonaLogin(c.Request, user.Id, bundle.Session.SID); err != nil {
+			if errors.Is(err, service.ErrLoginSessionRevoked) {
+				service.ClearRefreshCookie(c)
+				writeAuthSessionError(c, err)
+			} else {
+				service.WriteRefreshCookie(c, bundle.RefreshToken)
+				writeSecurityOperationError(c, err)
+			}
+			return
+		}
+	}
 	service.WriteRefreshCookie(c, bundle.RefreshToken)
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,

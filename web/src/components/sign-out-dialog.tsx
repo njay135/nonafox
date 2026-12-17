@@ -24,6 +24,7 @@ import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { logout } from '@/features/auth/api'
+import { suppressNonaLogin } from '@/features/nona-auth/navigation'
 import { clearAuthenticatedClientState } from '@/lib/auth-session'
 import { handleServerError } from '@/lib/handle-server-error'
 
@@ -47,6 +48,7 @@ export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
         return
       }
 
+      suppressNonaLogin()
       clearAuthenticatedClientState(queryClient)
       toast.success(t('Signed out'))
       void navigate({ to: '/sign-in', replace: true })

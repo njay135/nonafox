@@ -195,6 +195,12 @@ export type AuthSettings = {
   TurnstileCheckEnabled: boolean
   TurnstileSiteKey: string
   TurnstileSecretKey: string
+  'nona.enabled': boolean
+  'nona.auto_login': boolean
+  'nona.auto_create': boolean
+  'nona.base_url': string
+  'nona.login_url': string
+  'nona.cookie_name': string
   'passkey.enabled': boolean
   'passkey.rp_display_name': string
   'passkey.rp_id': string

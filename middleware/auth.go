@@ -212,10 +212,11 @@ func classifyDashboardCredential(c *gin.Context) (*model.UserBase, service.AuthI
 		if err != nil {
 			return nil, service.AuthIdentity{}, dashboardCredentialInternal, err
 		}
-		_, user, err := service.ValidateLoginSession(identity)
+		session, user, err := service.ValidateLoginSession(identity)
 		if err != nil {
 			return nil, service.AuthIdentity{}, dashboardCredentialInternal, err
 		}
+		c.Set("session_login_method", session.LoginMethod)
 		return user, identity, dashboardCredentialInternal, nil
 	}
 	lookup := lookupAccessToken(c, raw)
